@@ -1,5 +1,5 @@
 import { Text, View } from "nsh";
-import { ScreenHeader } from "../components";
+import { BackupPanel, Page } from "../components";
 import { chooseTheme, themeChoice, type ThemeChoice } from "../services";
 
 const OPTIONS: { value: ThemeChoice; label: string }[] = [
@@ -12,9 +12,7 @@ const labelOf = (value: ThemeChoice) => OPTIONS.find((option) => option.value ==
 
 export function SettingsScreen() {
   return (
-    <View class="flex-1">
-      <ScreenHeader title="Settings" />
-      <View class="gap-3 p-4">
+    <Page title="Settings">
         <Text class="text-foreground">{`Current theme: ${labelOf(themeChoice())}`}</Text>
         <View class="flex-row gap-2">
           <Each of={OPTIONS}>
@@ -29,8 +27,8 @@ export function SettingsScreen() {
             )}
           </Each>
         </View>
-        <Text class="text-sm text-muted-foreground">The theme resets on restart until storage is added in Phase 7.</Text>
-      </View>
-    </View>
+        <Text class="text-sm text-muted-foreground">Your theme, students and classes are saved on this device.</Text>
+        <BackupPanel />
+    </Page>
   );
 }

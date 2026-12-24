@@ -1,7 +1,7 @@
 import { Scroll, Text, View } from "nsh";
 import { AlertDialog } from "nsh/base";
 import { Button, ScreenHeader } from "../components";
-import { deleteStudent, findStudent, studentError, studentView } from "../services";
+import { attendance, deleteStudent, findStudent, results, studentError, studentView, summarize } from "../services";
 
 export function StudentProfile(props: { id: string }) {
   const student = () => findStudent(props.id);
@@ -27,6 +27,9 @@ export function StudentProfile(props: { id: string }) {
       `Guardian: ${s.guardianName}, ${s.guardianPhone}`,
       `Enrolled: ${s.enrolledOn}`,
       `Notes: ${s.notes || "None"}`,
+      `Attendance: ${summarize(attendance.data().map((d) => d.marks[s.id]))}`,
+      ...attendance.data().filter((d) => d.marks[s.id]).map((d) => `${d.date}: ${d.marks[s.id]}`),
+      ...results.data().filter((r) => r.studentId === s.id).map((r) => `${r.takenOn}, ${r.title}: ${r.score} of ${r.total}`),
     ];
   };
 

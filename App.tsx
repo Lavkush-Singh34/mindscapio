@@ -1,8 +1,8 @@
-import { mount, View, windowSize } from "nsh";
+import { mount, Text, View, windowSize } from "nsh";
 import { BottomBar, MoreMenu, Sidebar } from "./src/components";
 import { SECTIONS } from "./src/models";
-import { DashboardScreen, PlaceholderScreen, SettingsScreen, StudentsScreen } from "./src/screens";
-import { currentSection, menuOpen } from "./src/services";
+import { AttendanceScreen, ClassesScreen, DashboardScreen, HomeworkScreen, MaterialsScreen, SettingsScreen, StudentsScreen, TestsScreen } from "./src/screens";
+import { courseError, coursesReady, currentSection, menuOpen, studentError, studentsReady, workError, workReady } from "./src/services";
 
 const WIDE_BREAKPOINT = 768;
 
@@ -17,23 +17,47 @@ function App() {
           <Sidebar />
         </If>
         <View class="flex-1">
+          <If when={studentError()}>
+            <Text class="p-3 font-semibold text-foreground">{studentError()}</Text>
+          </If>
+          <If when={courseError()}>
+            <Text class="p-3 font-semibold text-foreground">{courseError()}</Text>
+          </If>
+          <If when={workError()}>
+            <Text class="p-3 font-semibold text-foreground">{workError()}</Text>
+          </If>
+          <If when={!studentsReady() || !coursesReady() || !workReady()}>
+            <Text class="p-4 text-muted-foreground">Loading…</Text>
+          </If>
           <If when={showMenu()}>
             <MoreMenu />
           </If>
           <Each of={SECTIONS}>
             {(section) => (
-              <If when={!showMenu() && currentSection() === section().id}>
+              <If when={studentsReady() && coursesReady() && workReady() && !showMenu() && currentSection() === section().id}>
                 <If when={section().id === "dashboard"}>
                   <DashboardScreen />
                 </If>
                 <If when={section().id === "students"}>
                   <StudentsScreen />
                 </If>
+                <If when={section().id === "classes"}>
+                  <ClassesScreen />
+                </If>
+                <If when={section().id === "materials"}>
+                  <MaterialsScreen />
+                </If>
+                <If when={section().id === "homework"}>
+                  <HomeworkScreen />
+                </If>
+                <If when={section().id === "tests"}>
+                  <TestsScreen />
+                </If>
+                <If when={section().id === "attendance"}>
+                  <AttendanceScreen />
+                </If>
                 <If when={section().id === "settings"}>
                   <SettingsScreen />
-                </If>
-                <If when={!["dashboard", "students", "settings"].includes(section().id)}>
-                  <PlaceholderScreen section={section()} />
                 </If>
               </If>
             )}

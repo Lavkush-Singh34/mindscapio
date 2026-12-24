@@ -1,7 +1,7 @@
 import { Scroll, Text, View } from "nsh";
-import { ScreenHeader } from "../components";
-import { SAMPLE_LISTS, SAMPLE_PENDING_HOMEWORK, SAMPLE_UPCOMING_TESTS } from "../data";
-import { students } from "../services";
+import { Announcements, ScreenHeader } from "../components";
+import { SAMPLE_LISTS } from "../data";
+import { homework, students, tests, today } from "../services";
 
 function Stat(props: { label: string; value: number }) {
   return (
@@ -21,9 +21,10 @@ export function DashboardScreen() {
           <View class="flex-row flex-wrap gap-3">
             <Stat label="Total students" value={students().length} />
             <Stat label="Active classes" value={new Set(students().map((s) => s.grade)).size} />
-            <Stat label="Pending homework (sample)" value={SAMPLE_PENDING_HOMEWORK} />
-            <Stat label="Upcoming tests (sample)" value={SAMPLE_UPCOMING_TESTS} />
+            <Stat label="Pending homework" value={homework.data().filter((h) => { const group = students().filter((s) => s.grade === h.grade); return group.length === 0 || group.some((s) => !h.done.includes(s.id)); }).length} />
+            <Stat label="Upcoming tests" value={tests.data().filter((t) => t.date >= today()).length} />
           </View>
+          <Announcements />
           <Each of={SAMPLE_LISTS}>
             {(list) => (
               <View class="gap-2 rounded-(--radius) border border-border bg-card p-4">

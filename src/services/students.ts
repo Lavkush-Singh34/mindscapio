@@ -8,9 +8,32 @@ export type StudentView =
   | { name: "profile"; id: string }
   | { name: "form"; id: string | null };
 
-export const students = signal<Student[]>(studentRepository.initial());
+export const students = signal<Student[]>([]);
+export const studentsReady = signal(false);
 export const studentView = signal<StudentView>({ name: "list" });
 export const studentError = signal("");
+
+// Stays false if loading fails, so unreadable records are never overwritten.
+let canSave = false;
+
+async function loadStudents(): Promise<void> {
+  try {
+    students.set(await studentRepository.load());
+    canSave = true;
+  } catch {
+    studentError.set("Could not read saved students. Changes are turned off to protect your records.");
+  }
+  studentsReady.set(true);
+}
+
+async function persist(next: Student[]): Promise<void> {
+  if (!canSave) throw new Error("Saved data is unreadable");
+  await studentRepository.saveAll(next);
+  students.set(next);
+  studentError.set("");
+}
+
+void loadStudents();
 
 export const findStudent = (id: string | null) => students().find((s) => s.id === id);
 
@@ -41,9 +64,8 @@ export async function saveStudent(draft: StudentDraft, id: string | null): Promi
     notes: draft.notes.trim(),
   };
   try {
-    await studentRepository.save(student);
-    students.update((list) => (id ? list.map((s) => (s.id === id ? student : s)) : [...list, student]));
-    studentError.set("");
+    const list = students();
+    await persist(id ? list.map((s) => (s.id === id ? student : s)) : [...list, student]);
     studentView.set({ name: "profile", id: student.id });
   } catch {
     studentError.set("Could not save the student. Try again.");
@@ -53,10 +75,8 @@ export async function saveStudent(draft: StudentDraft, id: string | null): Promi
 
 export async function deleteStudent(id: string): Promise<void> {
   try {
-    await studentRepository.remove(id);
+    await persist(students().filter((s) => s.id !== id));
     studentView.set({ name: "list" });
-    students.update((list) => list.filter((s) => s.id !== id));
-    studentError.set("");
   } catch {
     studentError.set("Could not delete the student. Try again.");
   }
